@@ -15,4 +15,16 @@ module.exports = {
       { allowConstantExport: true },
     ],
   },
+  overrides: [
+    {
+      files: [
+        'src/components/ui/badge.tsx',
+        'src/components/ui/button.tsx',
+        'src/components/ui/form.tsx',
+      ],
+      rules: {
+        'react-refresh/only-export-components': 'off',
+      },
+    },
+  ],
 }
