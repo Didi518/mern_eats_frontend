@@ -1,10 +1,10 @@
-import { Link } from "react-router-dom";
-import { useAuth0 } from "@auth0/auth0-react";
+import { Link } from 'react-router-dom'
 
-import { Button } from "./ui/button";
+import { Button } from './ui/button'
+import { useAppLogout } from '@/hooks/useAppLogout'
 
 const MobileNavLinks = () => {
-  const { logout } = useAuth0();
+  const { handleLogout } = useAppLogout()
 
   return (
     <>
@@ -27,13 +27,13 @@ const MobileNavLinks = () => {
         Profil Utilisateur
       </Link>
       <Button
-        onClick={() => logout()}
+        onClick={handleLogout}
         className="flex items-center font-bold hover:bg-gray-500"
       >
         Déconnexion
       </Button>
     </>
-  );
-};
+  )
+}
 
-export default MobileNavLinks;
+export default MobileNavLinks
