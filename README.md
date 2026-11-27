@@ -33,18 +33,18 @@ The notification count is derived from server data rather than maintained as ind
 
 ## Technology stack
 
-| Area | Technology |
-| --- | --- |
-| Application | React 18, TypeScript |
-| Build tool | Vite |
-| Routing | React Router |
-| Server state | React Query (v3) |
-| Forms | React Hook Form, Zod |
-| UI | Tailwind CSS, shadcn/ui-style components, Radix UI |
-| Icons and feedback | Lucide React, Sonner |
-| Authentication | Auth0 React SDK |
-| Payments | Stripe-hosted Checkout via the backend |
-| Hosting | Render static site |
+| Area               | Technology                                         |
+| ------------------ | -------------------------------------------------- |
+| Application        | React 18, TypeScript                               |
+| Build tool         | Vite                                               |
+| Routing            | React Router                                       |
+| Server state       | React Query (v3)                                   |
+| Forms              | React Hook Form, Zod                               |
+| UI                 | Tailwind CSS, shadcn/ui-style components, Radix UI |
+| Icons and feedback | Lucide React, Sonner                               |
+| Authentication     | Auth0 React SDK                                    |
+| Payments           | Stripe-hosted Checkout via the backend             |
+| Hosting            | Render static site                                 |
 
 See `package.json` and `package-lock.json` for the precise dependency versions. The application has been developed and deployed using Node.js 24.
 
@@ -119,13 +119,13 @@ After returning from Checkout, the application checks the associated order throu
 
 The customer can track the order through the following stages:
 
-| API status | Meaning |
-| --- | --- |
-| `commandée` | Order created; payment pending |
-| `réglée` | Paid; awaiting restaurant acceptance |
-| `enCours` | Being prepared |
-| `livraisonEnRoute` | Out for delivery |
-| `livrée` | Delivered |
+| API status         | Meaning                              |
+| ------------------ | ------------------------------------ |
+| `commandée`        | Order created; payment pending       |
+| `réglée`           | Paid; awaiting restaurant acceptance |
+| `enCours`          | Being prepared                       |
+| `livraisonEnRoute` | Out for delivery                     |
+| `livrée`           | Delivered                            |
 
 The restaurant interface only offers valid forward transitions and disables completed orders. The API independently enforces the same business rules, even if a request bypasses the interface.
 
@@ -155,13 +155,13 @@ npm ci --include=dev
 
 Configure your environment variables using your own Auth0 tenant:
 
-| Variable | Example / purpose |
-| --- | --- |
-| `VITE_API_BASE_URL` | `http://localhost:5000/api/v1` |
-| `VITE_AUTH0_DOMAIN` | Your Auth0 tenant domain, without `https://` |
-| `VITE_AUTH0_CLIENT_ID` | Auth0 SPA client ID |
+| Variable                  | Example / purpose                                      |
+| ------------------------- | ------------------------------------------------------ |
+| `VITE_API_BASE_URL`       | `http://localhost:5000/api/v1`                         |
+| `VITE_AUTH0_DOMAIN`       | Your Auth0 tenant domain, without `https://`           |
+| `VITE_AUTH0_CLIENT_ID`    | Auth0 SPA client ID                                    |
 | `VITE_AUTH0_CALLBACK_URL` | `http://localhost:5173` or the registered callback URL |
-| `VITE_AUTH0_AUDIENCE` | API identifier matching the backend configuration |
+| `VITE_AUTH0_AUDIENCE`     | API identifier matching the backend configuration      |
 
 All `VITE_` variables are exposed to the browser. Never put Stripe secret keys, webhook signing secrets, database credentials or Cloudinary API secrets in them.
 
@@ -198,13 +198,13 @@ The 2026 maintenance pass focused on reliable application behavior, security bou
 
 Reported successful frontend scenarios include:
 
-| Area | Verified behavior |
-| --- | --- |
-| Authentication | Google and email account login/logout flows |
-| Profile | Newly created account without address renders without input warnings; profile updates work |
-| Restaurant images | New saved image displayed immediately; subsequent replacements remove old tracked assets |
-| Restaurant edits | Cuisine and price changes preserve the existing image |
-| Orders | Customer payment, restaurant status progression and automatic refresh |
+| Area               | Verified behavior                                                                                                             |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| Authentication     | Google and email account login/logout flows                                                                                   |
+| Profile            | Newly created account without address renders without input warnings; profile updates work                                    |
+| Restaurant images  | New saved image displayed immediately; subsequent replacements remove old tracked assets                                      |
+| Restaurant edits   | Cuisine and price changes preserve the existing image                                                                         |
+| Orders             | Customer payment, restaurant status progression and automatic refresh                                                         |
 | Notification badge | Existing waiting orders counted; new paid orders appear without manual refresh; accepting orders decrements the count to zero |
 
 See the backend README for API-level authorization, upload, checkout and webhook verification results. A full automated regression suite is not included in the current maintenance scope.
