@@ -27,7 +27,7 @@ const Header = () => {
           to="/"
           className="text-3xl font-bold tracking-tight text-orange-500"
         >
-          MernEats.com
+          6StarsFood.com
         </Link>
 
         <div className="md:hidden">

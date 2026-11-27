@@ -37,7 +37,7 @@ const MobileNav = ({ pendingOrdersCount }: Props) => {
               {user?.email}
             </span>
           ) : (
-            <span>Bienvenue sur MernEats.com</span>
+            <span>Bienvenue sur 6StarsFood.com</span>
           )}
         </SheetTitle>
         <Separator />

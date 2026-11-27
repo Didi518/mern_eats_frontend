@@ -7,6 +7,7 @@ import SearchResultCard from '@/components/SearchResultCard'
 import SearchBar, { SearchForm } from '@/components/SearchBar'
 import PaginationSelector from '@/components/PaginationSelector'
 import CuisineFilter from '@/components/CuisineFilter'
+import DemoCityLinks from '@/components/DemoCityLinks'
 import SortOptionDropdown from '@/components/SortOptionDropdown'
 
 export type SearchState = {
@@ -114,7 +115,7 @@ const SearchPage = () => {
           <SearchBar
             searchQuery={city}
             onSubmit={handleCityChange}
-            placeHolder="Changer de ville"
+            placeHolder="Ex : Los Santos, Vice City..."
           />
         </div>
         <div className="flex flex-col gap-2">
@@ -136,12 +137,18 @@ const SearchPage = () => {
           />
         </div>
         {results.data.length === 0 ? (
-          <div className="rounded-lg bg-gray-50 p-10 text-center">
-            <h2 className="text-xl font-bold">Aucun restaurant trouvé</h2>
+          <div className="rounded-lg bg-gray-50 p-10 text-center flex flex-col gap-5">
+            <div>
+              <h2 className="text-xl font-bold">Aucun restaurant trouvé</h2>
 
-            <p className="mt-2 text-gray-500">
-              Essayez de modifier votre recherche ou vos filtres.
-            </p>
+              <p className="mt-2 text-gray-500">
+                Essayez de modifier votre recherche ou vos filtres.
+              </p>
+            </div>
+
+            <DemoCityLinks
+              onSelect={(city) => handleCityChange({ searchQuery: city })}
+            />
           </div>
         ) : (
           results.data.map((restaurant) => (

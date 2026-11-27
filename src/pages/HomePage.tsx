@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import SearchBar, { SearchForm } from '@/components/SearchBar'
 import landingImage from '../assets/landing.webp'
 import appDownloadImage from '../assets/appDownload.webp'
+import DemoCityLinks from '@/components/DemoCityLinks'
 
 const HomePage = () => {
   const navigate = useNavigate()
@@ -23,8 +24,12 @@ const HomePage = () => {
         </h1>
         <span className="text-xl">Votre repas est à portée de clic!</span>
         <SearchBar
-          placeHolder="Dans quelle ville souhaitez-vous commander ?"
+          placeHolder="Ex : Los Santos, Vice City..."
           onSubmit={handleSearchSubmit}
+        />
+
+        <DemoCityLinks
+          onSelect={(city) => handleSearchSubmit({ searchQuery: city })}
         />
       </div>
       <div className="grid md:grid-cols-2 gap-5">
@@ -34,7 +39,7 @@ const HomePage = () => {
             Commandez toujours plus rapidemment!
           </span>
           <span>
-            Téléchargez l'application MernEats pour commander plus vite et
+            Téléchargez l'application 6StarsFood pour commander plus vite et
             personnaliser les recommandations
           </span>
           <img src={appDownloadImage} alt="Télécharger l'application" />
