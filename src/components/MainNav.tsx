@@ -1,23 +1,28 @@
-import { Link } from "react-router-dom";
-import { useAuth0 } from "@auth0/auth0-react";
+import { Link } from 'react-router-dom'
+import { useAuth0 } from '@auth0/auth0-react'
 
-import UsernameMenu from "./UsernameMenu";
-import { Button } from "./ui/button";
+import UsernameMenu from './UsernameMenu'
+import { Button } from './ui/button'
 
-const MainNav = () => {
-  const { loginWithRedirect, isAuthenticated } = useAuth0();
+type Props = {
+  pendingOrdersCount: number
+}
+
+const MainNav = ({ pendingOrdersCount }: Props) => {
+  const { loginWithRedirect, isAuthenticated } = useAuth0()
 
   return (
     <span className="flex space-x-2 items-center">
       {isAuthenticated ? (
         <>
           <Link
-            to="commande-statut"
+            to="/commande-statut"
             className="font-bold hover:text-orange-500"
           >
             Mes Commandes
           </Link>
-          <UsernameMenu />
+
+          <UsernameMenu pendingOrdersCount={pendingOrdersCount} />
         </>
       ) : (
         <Button
@@ -29,7 +34,7 @@ const MainNav = () => {
         </Button>
       )}
     </span>
-  );
-};
+  )
+}
 
-export default MainNav;
+export default MainNav

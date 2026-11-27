@@ -1,24 +1,33 @@
-import { useAuth0 } from "@auth0/auth0-react";
-import { CircleUserRound, Menu } from "lucide-react";
+import { useAuth0 } from '@auth0/auth0-react'
+import { CircleUserRound, Menu } from 'lucide-react'
 
-import MobileNavLinks from "./MobileNavLinks";
+import MobileNavLinks from './MobileNavLinks'
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetTitle,
   SheetTrigger,
-} from "./ui/sheet";
-import { Separator } from "./ui/separator";
-import { Button } from "./ui/button";
+} from './ui/sheet'
+import { Separator } from './ui/separator'
+import { Button } from './ui/button'
+import PendingOrdersBadge from './PendingOrdersBadge'
 
-const MobileNav = () => {
-  const { isAuthenticated, loginWithRedirect, user } = useAuth0();
+type Props = {
+  pendingOrdersCount: number
+}
+
+const MobileNav = ({ pendingOrdersCount }: Props) => {
+  const { isAuthenticated, loginWithRedirect, user } = useAuth0()
 
   return (
     <Sheet>
-      <SheetTrigger>
+      <SheetTrigger className="relative" aria-label="Menu principal">
         <Menu className="text-orange-500" />
+        <PendingOrdersBadge
+          count={pendingOrdersCount}
+          className="absolute -top-2 -right-2"
+        />
       </SheetTrigger>
       <SheetContent className="space-y-3">
         <SheetTitle>
@@ -34,7 +43,7 @@ const MobileNav = () => {
         <Separator />
         <SheetDescription className="flex flex-col gap-4">
           {isAuthenticated ? (
-            <MobileNavLinks />
+            <MobileNavLinks pendingOrdersCount={pendingOrdersCount} />
           ) : (
             <Button
               onClick={() => loginWithRedirect()}
@@ -46,7 +55,7 @@ const MobileNav = () => {
         </SheetDescription>
       </SheetContent>
     </Sheet>
-  );
-};
+  )
+}
 
-export default MobileNav;
+export default MobileNav

@@ -18,7 +18,11 @@ class UserApiError extends Error {
 export const useGetMyUser = () => {
   const { getAccessTokenSilently, isAuthenticated, user } = useAuth0()
 
-  const getMyUserRequest = async (): Promise<User> => {
+  const getMyUserRequest = async ({
+    signal,
+  }: {
+    signal?: AbortSignal
+  }): Promise<User> => {
     const accessToken = await getAccessTokenSilently()
 
     const response = await fetch(`${API_BASE_URL}/my/user`, {
@@ -26,6 +30,7 @@ export const useGetMyUser = () => {
       headers: {
         Authorization: `Bearer ${accessToken}`,
       },
+      signal,
     })
 
     if (!response.ok) {
@@ -41,12 +46,18 @@ export const useGetMyUser = () => {
   const {
     data: currentUser,
     isLoading,
+    isError,
     error,
+    refetch,
   } = useQuery<User, Error>(['fetchCurrentUser', user?.sub], getMyUserRequest, {
     enabled: isAuthenticated && !!user?.sub,
 
     retry: (failureCount, error) => {
-      if (error instanceof UserApiError && [401, 403].includes(error.status)) {
+      if (
+        error instanceof UserApiError &&
+        error.status >= 400 &&
+        error.status < 500
+      ) {
         return false
       }
 
@@ -62,7 +73,7 @@ export const useGetMyUser = () => {
     },
   })
 
-  return { currentUser, isLoading, error }
+  return { currentUser, isLoading, isError, error, refetch }
 }
 
 type CreateUserResult = 'ready' | 'verification-required'
@@ -127,9 +138,18 @@ type UpdateMyUserRequest = {
 }
 
 export const useUpdateMyUser = () => {
-  const { getAccessTokenSilently } = useAuth0()
+  const { getAccessTokenSilently, isAuthenticated, user } = useAuth0()
 
-  const updateMyUserRequest = async (formData: UpdateMyUserRequest) => {
+  const queryClient = useQueryClient()
+  const userQueryKey = ['fetchCurrentUser', user?.sub]
+
+  const updateMyUserRequest = async (
+    formData: UpdateMyUserRequest,
+  ): Promise<User> => {
+    if (!isAuthenticated || !user?.sub) {
+      throw new Error('Utilisateur non authentifié')
+    }
+
     const accessToken = await getAccessTokenSilently()
 
     const response = await fetch(`${API_BASE_URL}/my/user`, {
@@ -138,32 +158,42 @@ export const useUpdateMyUser = () => {
         Authorization: `Bearer ${accessToken}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(formData),
+      body: JSON.stringify({
+        name: formData.name,
+        addressLine1: formData.addressLine1,
+        zipCode: formData.zipCode,
+        city: formData.city,
+        country: formData.country,
+      }),
     })
 
     if (!response.ok) {
-      throw new Error('Echec lors de la mise à jour du compte')
+      throw new UserApiError(
+        'Echec lors de la mise à jour du compte',
+        response.status,
+      )
     }
 
     return response.json()
   }
 
-  const {
-    mutateAsync: updateUser,
-    isLoading,
-    isSuccess,
-    error,
-    reset,
-  } = useMutation(updateMyUserRequest)
+  const { mutate: updateUser, isLoading } = useMutation(updateMyUserRequest, {
+    onSuccess: async (updatedUser) => {
+      await queryClient.cancelQueries(userQueryKey, {
+        exact: true,
+      })
 
-  if (isSuccess) {
-    toast.success('Profil utilisateur mis à jour!')
-  }
+      queryClient.setQueryData<User>(userQueryKey, updatedUser)
 
-  if (error) {
-    toast.error(error.toString())
-    reset()
-  }
+      toast.success('Profil utilisateur mis à jour !')
+    },
+
+    onError: (error: Error) => {
+      toast.error(error.message)
+    },
+
+    retry: false,
+  })
 
   return { updateUser, isLoading }
 }

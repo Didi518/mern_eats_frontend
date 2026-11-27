@@ -1,5 +1,3 @@
-import { useEffect, useState } from 'react'
-
 import { useUpdateMyRestaurantOrder } from '@/api/myRestaurantApi'
 import { Order, OrderStatus } from '@/types/types'
 import { ORDER_STATUS } from '@/config/order-status-config'
@@ -20,7 +18,8 @@ type Props = {
 }
 
 const OrderItemCard = ({ order }: Props) => {
-  const [status, setStatus] = useState<OrderStatus>(order.status)
+  const status = order.status
+
   const currentStatusIndex = ORDER_STATUS.findIndex(
     (item) => item.value === status,
   )
@@ -33,24 +32,17 @@ const OrderItemCard = ({ order }: Props) => {
 
   const { updateRestaurantStatus, isLoading } = useUpdateMyRestaurantOrder()
 
-  useEffect(() => {
-    setStatus(order.status)
-  }, [order.status])
+  const handleStatusChange = (newStatus: OrderStatus) => {
+    if (isLoading || newStatus === status) return
 
-  const handleStatusChange = async (newStatus: OrderStatus) => {
-    if (newStatus === status) return
-
-    try {
-      await updateRestaurantStatus({
-        orderId: order._id,
-        status: newStatus,
-      })
-
-      setStatus(newStatus)
-    } catch {
-      // L'erreur est déjà signalée par le hook API.
-      // On conserve le statut actuel.
+    if (!allowedStatuses.some((item) => item.value === newStatus)) {
+      return
     }
+
+    updateRestaurantStatus({
+      orderId: order._id,
+      status: newStatus,
+    })
   }
 
   const getTime = () => {
@@ -108,15 +100,20 @@ const OrderItemCard = ({ order }: Props) => {
           ))}
         </div>
         <div className="flex flex-col space-y-1.5">
-          <Label htmlFor="status">Ou en est cette commande?</Label>
+          <Label htmlFor={`status-${order._id}`}>
+            Où en est cette commande ?
+          </Label>
           <Select
             value={status}
             disabled={
-              isLoading || status === 'commandée' || status === 'livrée'
+              isLoading ||
+              currentStatusIndex < 1 ||
+              status === 'commandée' ||
+              status === 'livrée'
             }
             onValueChange={(value) => handleStatusChange(value as OrderStatus)}
           >
-            <SelectTrigger id="status">
+            <SelectTrigger id={`status-${order._id}`}>
               <SelectValue placeholder="Statut" />
             </SelectTrigger>
             <SelectContent position="popper">

@@ -11,24 +11,36 @@ import {
 import { Separator } from './ui/separator'
 import { Button } from './ui/button'
 import { useAppLogout } from '@/hooks/useAppLogout'
+import PendingOrdersBadge from './PendingOrdersBadge'
 
-const UsernameMenu = () => {
+type Props = {
+  pendingOrdersCount: number
+}
+
+const UsernameMenu = ({ pendingOrdersCount }: Props) => {
   const { user } = useAuth0()
   const { handleLogout } = useAppLogout()
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex items-center px-3 font-bold hover:text-orange-500 gap-2">
+      <DropdownMenuTrigger className="relative flex items-center px-3 font-bold hover:text-orange-500 gap-2">
         <CircleUserRound className="text-orange-500" />
+
         {user?.email}
+
+        <PendingOrdersBadge
+          count={pendingOrdersCount}
+          className="absolute -top-2 -right-2"
+        />
       </DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuItem>
           <Link
             to="/mon-restaurant"
-            className="font-bold hover:text-orange-500"
+            className="flex w-full items-center justify-between gap-3 font-bold hover:text-orange-500"
           >
             Mon Restaurant
+            <PendingOrdersBadge count={pendingOrdersCount} />
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem>

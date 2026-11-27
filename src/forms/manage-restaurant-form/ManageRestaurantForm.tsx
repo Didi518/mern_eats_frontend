@@ -13,26 +13,44 @@ import { Separator } from '@/components/ui/separator'
 import { Button } from '@/components/ui/button'
 import { Restaurant } from '@/types/types'
 
+const requiredText = (message: string) =>
+  z.string().trim().min(1, message).max(100, '100 caractères maximum')
+
+const requiredNumber = (message: string) =>
+  z
+    .union([z.number(), z.string().trim().min(1, message)])
+    .pipe(z.coerce.number({ error: message }))
+
 const formSchema = z
   .object({
-    restaurantName: z.string({
-      error: 'Le nom du restaurant est requis',
-    }),
-    city: z.string({
-      error: 'La ville du restaurant est requise',
-    }),
-    country: z.string({
-      error: 'Le pays du restaurant est requis',
-    }),
-    deliveryPrice: z.coerce.number({
-      error: 'Le prix de la livraison est requis',
-    }),
-    estimatedDeliveryTime: z.coerce.number({
-      error: "L'estimation du temps de livraison est requise",
-    }),
+    restaurantName: requiredText('Le nom du restaurant est requis'),
+
+    city: requiredText('La ville du restaurant est requise'),
+
+    country: requiredText('Le pays du restaurant est requis'),
+
+    deliveryPrice: requiredNumber('Le prix de la livraison est requis')
+      .refine(
+        (price) => price >= 0,
+        'Le prix de la livraison ne peut pas être négatif',
+      )
+      .refine(
+        (price) => Number.isSafeInteger(Math.round(price * 100)),
+        'Le prix de livraison est trop élevé',
+      ),
+
+    estimatedDeliveryTime: requiredNumber(
+      'Le délai de livraison est requis',
+    ).refine(
+      (time) => Number.isSafeInteger(time) && time >= 1,
+      'Le délai doit être un nombre entier positif',
+    ),
+
     cuisines: z
-      .array(z.string())
-      .nonempty({ message: 'merci de choisir au moins un type de nourriture' }),
+      .array(requiredText('Type de cuisine invalide'))
+      .min(1, 'Sélectionnez au moins un type de cuisine')
+      .max(30, '30 types de cuisine maximum'),
+
     menuItems: z
       .array(
         z.object({
@@ -40,20 +58,37 @@ const formSchema = z
             .string()
             .regex(/^[a-f\d]{24}$/i)
             .optional(),
-          name: z.string().trim().min(1, 'Le nom du menu est requis'),
-          price: z.coerce.number().min(1, 'Le prix du menu est requis'),
+
+          name: requiredText('Le nom du plat est requis'),
+
+          price: requiredNumber('Le prix du plat est requis')
+            .refine((price) => price >= 0.01, 'Le prix minimum est de 0,01 €')
+            .refine(
+              (price) => Number.isSafeInteger(Math.round(price * 100)),
+              'Le prix du plat est trop élevé',
+            ),
         }),
       )
-      .min(1, 'Veuillez ajouter au moins un plat'),
+      .min(1, 'Veuillez ajouter au moins un plat')
+      .max(100, '100 plats maximum'),
     imageUrl: z.string().optional(),
     imageFile: z
       .instanceof(File, {
-        message: "l'image du restaurant est requise",
+        message: 'Le fichier image est invalide',
       })
+      .refine(
+        (file) => file.size <= 5 * 1024 * 1024,
+        'La taille maximale de l’image est de 5 Mo',
+      )
+      .refine(
+        (file) => ['image/jpeg', 'image/png', 'image/webp'].includes(file.type),
+        'Seuls les formats JPEG, PNG et WebP sont autorisés',
+      )
+      .nullable()
       .optional(),
   })
   .refine((data) => data.imageUrl || data.imageFile, {
-    message: "l'url et le fichier doivent être renseignés",
+    message: 'Veuillez sélectionner une image pour votre restaurant',
     path: ['imageFile'],
   })
 
@@ -61,7 +96,7 @@ type RestaurantFormInput = z.input<typeof formSchema>
 type RestaurantFormData = z.output<typeof formSchema>
 
 type Props = {
-  restaurant?: Restaurant
+  restaurant?: Restaurant | null
   onSave: (restaurantFormData: FormData) => void
   isLoading: boolean
 }
@@ -69,7 +104,22 @@ type Props = {
 const ManageRestaurantForm = ({ onSave, isLoading, restaurant }: Props) => {
   const form = useForm<RestaurantFormInput, unknown, RestaurantFormData>({
     resolver: zodResolver(formSchema),
-    defaultValues: { cuisines: [], menuItems: [{ name: '', price: 0 }] },
+    defaultValues: {
+      restaurantName: '',
+      city: '',
+      country: '',
+      deliveryPrice: '',
+      estimatedDeliveryTime: '',
+      cuisines: [],
+      menuItems: [
+        {
+          name: '',
+          price: '',
+        },
+      ],
+      imageUrl: '',
+      imageFile: null,
+    },
   })
 
   useEffect(() => {
@@ -88,6 +138,7 @@ const ManageRestaurantForm = ({ onSave, isLoading, restaurant }: Props) => {
       ...restaurant,
       deliveryPrice: deliveryPriceFormatted,
       menuItems: menuItemsFormatted,
+      imageFile: null,
     }
 
     form.reset(updatedRestaurant)

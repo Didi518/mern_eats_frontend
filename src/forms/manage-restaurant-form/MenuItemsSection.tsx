@@ -1,15 +1,15 @@
-import { useFieldArray, useFormContext } from "react-hook-form";
+import { useFieldArray, useFormContext } from 'react-hook-form'
 
-import MenuItemInput from "./MenuItemInput";
-import { FormDescription, FormField, FormItem } from "@/components/ui/form";
-import { Button } from "@/components/ui/button";
+import MenuItemInput from './MenuItemInput'
+import { FormDescription, FormField, FormItem } from '@/components/ui/form'
+import { Button } from '@/components/ui/button'
 
 const MenuItemsSection = () => {
-  const { control } = useFormContext();
+  const { control } = useFormContext()
   const { fields, append, remove } = useFieldArray({
     control,
-    name: "menuItems",
-  });
+    name: 'menuItems',
+  })
 
   return (
     <div className="space-y-2">
@@ -24,9 +24,9 @@ const MenuItemsSection = () => {
         name="menuItems"
         render={() => (
           <FormItem className="flex flex-col gap-2">
-            {fields.map((_, index) => (
+            {fields.map((field, index) => (
               <MenuItemInput
-                key={index}
+                key={field.id}
                 index={index}
                 removeMenuItem={() => remove(index)}
               />
@@ -34,11 +34,15 @@ const MenuItemsSection = () => {
           </FormItem>
         )}
       />
-      <Button type="button" onClick={() => append({ name: "", price: "" })}>
-        Ajouter un Menu
+      <Button
+        type="button"
+        disabled={fields.length >= 100}
+        onClick={() => append({ name: '', price: '' })}
+      >
+        Ajouter un Menu ({fields.length}/100)
       </Button>
     </div>
-  );
-};
+  )
+}
 
-export default MenuItemsSection;
+export default MenuItemsSection

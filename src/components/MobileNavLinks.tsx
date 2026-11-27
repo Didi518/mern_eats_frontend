@@ -2,8 +2,13 @@ import { Link } from 'react-router-dom'
 
 import { Button } from './ui/button'
 import { useAppLogout } from '@/hooks/useAppLogout'
+import PendingOrdersBadge from './PendingOrdersBadge'
 
-const MobileNavLinks = () => {
+type Props = {
+  pendingOrdersCount: number
+}
+
+const MobileNavLinks = ({ pendingOrdersCount }: Props) => {
   const { handleLogout } = useAppLogout()
 
   return (
@@ -16,9 +21,10 @@ const MobileNavLinks = () => {
       </Link>
       <Link
         to="/mon-restaurant"
-        className="bg-white items-center font-bold hover:text-orange-500"
+        className="flex items-center justify-between gap-3 bg-white font-bold hover:text-orange-500"
       >
         Mon Restaurant
+        <PendingOrdersBadge count={pendingOrdersCount} />
       </Link>
       <Link
         to="/profil-utilisateur"

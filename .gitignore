@@ -1,6 +1,9 @@
-# Logs
+# Environment variables
 .env
+.env.*
+!.env.example
 
+# Logs
 logs
 *.log
 npm-debug.log*
