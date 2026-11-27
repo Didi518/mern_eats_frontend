@@ -1,49 +1,49 @@
-import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useState } from 'react'
+import { useParams } from 'react-router-dom'
 
-import { useGetRestaurant } from "@/api/restaurantApi";
-import { useCreateCheckoutSession } from "@/api/orderApi";
-import RestaurantInfo from "@/components/RestaurantInfo";
-import MenuItems from "@/components/MenuItems";
-import OrderSummary from "@/components/OrderSummary";
-import CheckoutButton from "@/components/CheckoutButton";
-import { AspectRatio } from "@/components/ui/aspect-ratio";
-import { Card, CardFooter } from "@/components/ui/card";
-import { MenuItem } from "@/types/types";
-import { UserFormData } from "@/forms/user-profile-form/UserProfileForm";
+import { useGetRestaurant } from '@/api/restaurantApi'
+import { useCreateCheckoutSession } from '@/api/orderApi'
+import RestaurantInfo from '@/components/RestaurantInfo'
+import MenuItems from '@/components/MenuItems'
+import OrderSummary from '@/components/OrderSummary'
+import CheckoutButton from '@/components/CheckoutButton'
+import { AspectRatio } from '@/components/ui/aspect-ratio'
+import { Card, CardFooter } from '@/components/ui/card'
+import { MenuItem } from '@/types/types'
+import { UserFormData } from '@/forms/user-profile-form/UserProfileForm'
 
 export type CartItem = {
-  _id: string;
-  name: string;
-  price: number;
-  quantity: number;
-};
+  _id: string
+  name: string
+  price: number
+  quantity: number
+}
 
 const DetailPage = () => {
-  const { restaurantId } = useParams();
+  const { restaurantId } = useParams()
   const [cartItems, setcartItems] = useState<CartItem[]>(() => {
-    const storedCartItems = sessionStorage.getItem(`cartItems-${restaurantId}`);
-    return storedCartItems ? JSON.parse(storedCartItems) : [];
-  });
+    const storedCartItems = sessionStorage.getItem(`cartItems-${restaurantId}`)
+    return storedCartItems ? JSON.parse(storedCartItems) : []
+  })
 
-  const { restaurant, isLoading } = useGetRestaurant(restaurantId);
+  const { restaurant, isLoading } = useGetRestaurant(restaurantId)
   const { createCheckoutSession, isLoading: isCheckoutLoading } =
-    useCreateCheckoutSession();
+    useCreateCheckoutSession()
 
   const addToCart = (menuItem: MenuItem) => {
     setcartItems((prevCartItems) => {
       const existingCartItem = prevCartItems.find(
-        (cartItem) => cartItem._id === menuItem._id
-      );
+        (cartItem) => cartItem._id === menuItem._id,
+      )
 
-      let updatedCartItems;
+      let updatedCartItems
 
       if (existingCartItem) {
         updatedCartItems = prevCartItems.map((cartItem) =>
           cartItem._id === menuItem._id
             ? { ...cartItem, quantity: cartItem.quantity + 1 }
-            : cartItem
-        );
+            : cartItem,
+        )
       } else {
         updatedCartItems = [
           ...prevCartItems,
@@ -53,36 +53,36 @@ const DetailPage = () => {
             price: menuItem.price,
             quantity: 1,
           },
-        ];
+        ]
       }
 
       sessionStorage.setItem(
         `cartItems-${restaurantId}`,
-        JSON.stringify(updatedCartItems)
-      );
+        JSON.stringify(updatedCartItems),
+      )
 
-      return updatedCartItems;
-    });
-  };
+      return updatedCartItems
+    })
+  }
 
   const removeFromCart = (cartItem: CartItem) => {
     setcartItems((prevCartItems) => {
       const updatedCartItems = prevCartItems.filter(
-        (item) => cartItem._id !== item._id
-      );
+        (item) => cartItem._id !== item._id,
+      )
 
       sessionStorage.setItem(
         `cartItems-${restaurantId}`,
-        JSON.stringify(updatedCartItems)
-      );
+        JSON.stringify(updatedCartItems),
+      )
 
-      return updatedCartItems;
-    });
-  };
+      return updatedCartItems
+    })
+  }
 
   const onCheckout = async (userFormData: UserFormData) => {
-    if (!restaurant) {
-      return;
+    if (!restaurant || cartItems.length === 0 || isCheckoutLoading) {
+      return
     }
 
     const checkoutData = {
@@ -100,14 +100,30 @@ const DetailPage = () => {
         country: userFormData.country,
         email: userFormData.email as string,
       },
-    };
+    }
 
-    const data = await createCheckoutSession(checkoutData);
-    window.location.href = data.url;
-  };
+    try {
+      const cartSnapshot = JSON.stringify(cartItems)
+
+      const data = await createCheckoutSession(checkoutData)
+
+      sessionStorage.setItem(
+        `pendingCheckout-${restaurant._id}`,
+        JSON.stringify({
+          orderId: data.orderId,
+          cartSnapshot,
+        }),
+      )
+
+      window.location.href = data.url
+    } catch {
+      // L'erreur est déjà affichée par le hook API.
+      // Le panier reste intact.
+    }
+  }
 
   if (isLoading || !restaurant) {
-    return "Chargement...";
+    return 'Chargement...'
   }
 
   return (
@@ -125,7 +141,7 @@ const DetailPage = () => {
           <span className="text-2xl font-bold tracking-tight">Menus</span>
           {restaurant.menuItems.map((menuItem) => (
             <MenuItems
-              key={menuItem.name}
+              key={menuItem._id}
               menuItem={menuItem}
               addToCart={() => addToCart(menuItem)}
             />
@@ -147,7 +163,7 @@ const DetailPage = () => {
         </Card>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default DetailPage;
+export default DetailPage

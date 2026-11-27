@@ -33,12 +33,18 @@ const formSchema = z
     cuisines: z
       .array(z.string())
       .nonempty({ message: 'merci de choisir au moins un type de nourriture' }),
-    menuItems: z.array(
-      z.object({
-        name: z.string().min(1, 'le nom du menu est requis'),
-        price: z.coerce.number().min(1, 'le prix du menu est requis'),
-      }),
-    ),
+    menuItems: z
+      .array(
+        z.object({
+          _id: z
+            .string()
+            .regex(/^[a-f\d]{24}$/i)
+            .optional(),
+          name: z.string().trim().min(1, 'Le nom du menu est requis'),
+          price: z.coerce.number().min(1, 'Le prix du menu est requis'),
+        }),
+      )
+      .min(1, 'Veuillez ajouter au moins un plat'),
     imageUrl: z.string().optional(),
     imageFile: z
       .instanceof(File, {
@@ -107,7 +113,12 @@ const ManageRestaurantForm = ({ onSave, isLoading, restaurant }: Props) => {
       formData.append(`cuisines[${index}]`, cuisine)
     })
     formDataJson.menuItems.forEach((menuItem, index) => {
+      if (menuItem._id) {
+        formData.append(`menuItems[${index}][_id]`, menuItem._id)
+      }
+
       formData.append(`menuItems[${index}][name]`, menuItem.name)
+
       formData.append(
         `menuItems[${index}][price]`,
         Math.round(menuItem.price * 100).toString(),

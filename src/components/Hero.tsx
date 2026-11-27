@@ -1,4 +1,4 @@
-import hero from "../assets/hero.png";
+import hero from '../assets/hero.webp'
 
 const Hero = () => {
   return (
@@ -9,7 +9,7 @@ const Hero = () => {
         alt="image d'accueil"
       />
     </div>
-  );
-};
+  )
+}
 
-export default Hero;
+export default Hero

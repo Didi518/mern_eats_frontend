@@ -1,113 +1,152 @@
-import { useMutation, useQuery } from "react-query";
-import { toast } from "sonner";
-import { useAuth0 } from "@auth0/auth0-react";
+import { useMutation, useQuery, useQueryClient } from 'react-query'
+import { toast } from 'sonner'
+import { useAuth0 } from '@auth0/auth0-react'
 
-import { User } from "@/types/types";
+import { User } from '@/types/types'
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
+
+class UserApiError extends Error {
+  constructor(
+    message: string,
+    public readonly status: number,
+  ) {
+    super(message)
+  }
+}
 
 export const useGetMyUser = () => {
-  const { getAccessTokenSilently } = useAuth0();
+  const { getAccessTokenSilently, isAuthenticated, user } = useAuth0()
 
   const getMyUserRequest = async (): Promise<User> => {
-    const accessToken = await getAccessTokenSilently();
+    const accessToken = await getAccessTokenSilently()
 
     const response = await fetch(`${API_BASE_URL}/my/user`, {
-      method: "GET",
+      method: 'GET',
       headers: {
         Authorization: `Bearer ${accessToken}`,
-        "Content-Type": "application/json",
       },
-    });
+    })
 
     if (!response.ok) {
-      throw new Error("Echec de la récupération de l'utilisateur");
+      throw new UserApiError(
+        "Echec de la récupération de l'utilisateur",
+        response.status,
+      )
     }
 
-    return response.json();
-  };
+    return response.json()
+  }
 
   const {
     data: currentUser,
     isLoading,
     error,
-  } = useQuery("fetchCurrentUser", getMyUserRequest);
+  } = useQuery<User, Error>(['fetchCurrentUser', user?.sub], getMyUserRequest, {
+    enabled: isAuthenticated && !!user?.sub,
 
-  if (error) {
-    toast.error(error.toString());
-  }
+    retry: (failureCount, error) => {
+      if (error instanceof UserApiError && [401, 403].includes(error.status)) {
+        return false
+      }
 
-  return { currentUser, isLoading };
-};
+      return failureCount < 1
+    },
 
-type CreateUserRequest = {
-  auth0Id: string;
-  email: string;
-};
+    onError: (error) => {
+      if (error instanceof UserApiError && [401, 403].includes(error.status)) {
+        return
+      }
+
+      toast.error(error.message)
+    },
+  })
+
+  return { currentUser, isLoading, error }
+}
+
+type CreateUserResult = 'ready' | 'verification-required'
 
 export const useCreateMyUser = () => {
-  const { getAccessTokenSilently } = useAuth0();
+  const { getAccessTokenSilently, user } = useAuth0()
+  const queryClient = useQueryClient()
 
-  const createMyUserRequest = async (user: CreateUserRequest) => {
-    const accessToken = await getAccessTokenSilently();
+  const createMyUserRequest = async (
+    forceRefresh: boolean,
+  ): Promise<CreateUserResult> => {
+    const accessToken = await getAccessTokenSilently({
+      cacheMode: forceRefresh ? 'off' : 'on',
+    })
+
     const response = await fetch(`${API_BASE_URL}/my/user`, {
-      method: "POST",
+      method: 'POST',
       headers: {
         Authorization: `Bearer ${accessToken}`,
-        "Content-Type": "application/json",
       },
-      body: JSON.stringify(user),
-    });
+    })
+
+    if (response.status === 403) {
+      return 'verification-required'
+    }
 
     if (!response.ok) {
-      throw new Error("Echec lors de la création du compte");
+      throw new Error('Echec lors de la création du compte')
     }
-  };
+
+    return 'ready'
+  }
 
   const {
     mutateAsync: createUser,
+    data,
     isLoading,
     isError,
     isSuccess,
-  } = useMutation(createMyUserRequest);
+  } = useMutation(createMyUserRequest, {
+    onSuccess: (result) => {
+      if (result === 'ready') {
+        queryClient.invalidateQueries(['fetchCurrentUser', user?.sub])
+      }
+    },
+  })
 
   return {
     createUser,
     isLoading,
     isError,
-    isSuccess,
-  };
-};
+    isSuccess: isSuccess && data === 'ready',
+  }
+}
 
 type UpdateMyUserRequest = {
-  name: string;
-  addressLine1: string;
-  zipCode: string;
-  city: string;
-  country: string;
-};
+  name: string
+  addressLine1: string
+  zipCode: string
+  city: string
+  country: string
+}
 
 export const useUpdateMyUser = () => {
-  const { getAccessTokenSilently } = useAuth0();
+  const { getAccessTokenSilently } = useAuth0()
 
   const updateMyUserRequest = async (formData: UpdateMyUserRequest) => {
-    const accessToken = await getAccessTokenSilently();
+    const accessToken = await getAccessTokenSilently()
 
     const response = await fetch(`${API_BASE_URL}/my/user`, {
-      method: "PUT",
+      method: 'PUT',
       headers: {
         Authorization: `Bearer ${accessToken}`,
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
       },
       body: JSON.stringify(formData),
-    });
+    })
 
     if (!response.ok) {
-      throw new Error("Echec lors de la mise à jour du compte");
+      throw new Error('Echec lors de la mise à jour du compte')
     }
 
-    return response.json();
-  };
+    return response.json()
+  }
 
   const {
     mutateAsync: updateUser,
@@ -115,16 +154,16 @@ export const useUpdateMyUser = () => {
     isSuccess,
     error,
     reset,
-  } = useMutation(updateMyUserRequest);
+  } = useMutation(updateMyUserRequest)
 
   if (isSuccess) {
-    toast.success("Profil utilisateur mis à jour!");
+    toast.success('Profil utilisateur mis à jour!')
   }
 
   if (error) {
-    toast.error(error.toString());
-    reset();
+    toast.error(error.toString())
+    reset()
   }
 
-  return { updateUser, isLoading };
-};
+  return { updateUser, isLoading }
+}

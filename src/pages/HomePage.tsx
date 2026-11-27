@@ -1,15 +1,19 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from 'react-router-dom'
 
-import SearchBar, { SearchForm } from "@/components/SearchBar";
-import landingImage from "../assets/landing.png";
-import appDownloadImage from "../assets/appDownload.png";
+import SearchBar, { SearchForm } from '@/components/SearchBar'
+import landingImage from '../assets/landing.webp'
+import appDownloadImage from '../assets/appDownload.webp'
 
 const HomePage = () => {
-  const navigate = useNavigate();
+  const navigate = useNavigate()
 
   const handleSearchSubmit = (searchFormValues: SearchForm) => {
-    navigate({ pathname: `/recherche/${searchFormValues.searchQuery}` });
-  };
+    const city = searchFormValues.searchQuery.trim()
+
+    if (!city) return
+
+    navigate(`/recherche/${encodeURIComponent(city)}`)
+  }
 
   return (
     <div className="flex flex-col gap-12">
@@ -19,7 +23,7 @@ const HomePage = () => {
         </h1>
         <span className="text-xl">Votre repas est à portée de clic!</span>
         <SearchBar
-          placeHolder="Recherche par ville ou nom de restaurant"
+          placeHolder="Dans quelle ville souhaitez-vous commander ?"
           onSubmit={handleSearchSubmit}
         />
       </div>
@@ -37,7 +41,7 @@ const HomePage = () => {
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default HomePage;
+export default HomePage

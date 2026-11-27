@@ -9,8 +9,8 @@ import { Input } from './ui/input'
 import { Button } from './ui/button'
 
 const formSchema = z.object({
-  searchQuery: z.string({
-    error: 'Le nom du restaurant est requis',
+  searchQuery: z.string().trim().max(100, {
+    message: 'Votre recherche est trop longue',
   }),
 })
 

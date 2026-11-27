@@ -1,51 +1,68 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react'
 
-import { useUpdateMyRestaurantOrder } from "@/api/myRestaurantApi";
-import { Order, OrderStatus } from "@/types/types";
-import { ORDER_STATUS } from "@/config/order-status-config";
-import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
-import { Separator } from "./ui/separator";
-import { Badge } from "./ui/badge";
-import { Label } from "./ui/label";
+import { useUpdateMyRestaurantOrder } from '@/api/myRestaurantApi'
+import { Order, OrderStatus } from '@/types/types'
+import { ORDER_STATUS } from '@/config/order-status-config'
+import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
+import { Separator } from './ui/separator'
+import { Badge } from './ui/badge'
+import { Label } from './ui/label'
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "./ui/select";
+} from './ui/select'
 
 type Props = {
-  order: Order;
-};
+  order: Order
+}
 
 const OrderItemCard = ({ order }: Props) => {
-  const [status, setStatus] = useState<OrderStatus>(order.status);
+  const [status, setStatus] = useState<OrderStatus>(order.status)
+  const currentStatusIndex = ORDER_STATUS.findIndex(
+    (item) => item.value === status,
+  )
 
-  const { updateRestaurantStatus, isLoading } = useUpdateMyRestaurantOrder();
+  const allowedStatuses = ORDER_STATUS.filter(
+    (_, index) =>
+      currentStatusIndex >= 1 &&
+      (index === currentStatusIndex || index === currentStatusIndex + 1),
+  )
+
+  const { updateRestaurantStatus, isLoading } = useUpdateMyRestaurantOrder()
 
   useEffect(() => {
-    setStatus(order.status);
-  }, [order.status]);
+    setStatus(order.status)
+  }, [order.status])
 
   const handleStatusChange = async (newStatus: OrderStatus) => {
-    await updateRestaurantStatus({
-      orderId: order._id as string,
-      status: newStatus,
-    });
-    setStatus(newStatus);
-  };
+    if (newStatus === status) return
+
+    try {
+      await updateRestaurantStatus({
+        orderId: order._id,
+        status: newStatus,
+      })
+
+      setStatus(newStatus)
+    } catch {
+      // L'erreur est déjà signalée par le hook API.
+      // On conserve le statut actuel.
+    }
+  }
 
   const getTime = () => {
-    const orderDateTime = new Date(order.createdAt);
+    const orderDateTime = new Date(order.createdAt)
 
-    const hours = orderDateTime.getHours();
-    const minutes = orderDateTime.getMinutes();
+    const hours = orderDateTime.getHours()
+    const minutes = orderDateTime.getMinutes()
 
-    const paddedMinutes = minutes < 10 ? `0${minutes}` : minutes;
+    const paddedMinutes = minutes < 10 ? `0${minutes}` : minutes
 
-    return `${hours}:${paddedMinutes}`;
-  };
+    return `${hours}:${paddedMinutes}`
+  }
 
   return (
     <Card>
@@ -94,14 +111,16 @@ const OrderItemCard = ({ order }: Props) => {
           <Label htmlFor="status">Ou en est cette commande?</Label>
           <Select
             value={status}
-            disabled={isLoading}
+            disabled={
+              isLoading || status === 'commandée' || status === 'livrée'
+            }
             onValueChange={(value) => handleStatusChange(value as OrderStatus)}
           >
             <SelectTrigger id="status">
               <SelectValue placeholder="Statut" />
             </SelectTrigger>
             <SelectContent position="popper">
-              {ORDER_STATUS.map((status) => (
+              {allowedStatuses.map((status) => (
                 <SelectItem key={status.progressValue} value={status.value}>
                   {status.label}
                 </SelectItem>
@@ -111,7 +130,7 @@ const OrderItemCard = ({ order }: Props) => {
         </div>
       </CardContent>
     </Card>
-  );
-};
+  )
+}
 
-export default OrderItemCard;
+export default OrderItemCard

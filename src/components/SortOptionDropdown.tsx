@@ -1,39 +1,39 @@
-import { Button } from "./ui/button";
+import { Button } from './ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "./ui/dropdown-menu";
+} from './ui/dropdown-menu'
 
 type Props = {
-  onChange: (value: string) => void;
-  sortOption: string;
-};
+  onChange: (value: string) => void
+  sortOption: string
+}
 
 const SORT_OPTIONS = [
   {
-    label: "Meilleure correspondance",
-    value: "bestMatch",
+    label: 'Meilleure correspondance',
+    value: 'bestMatch',
   },
   {
-    label: "Frais de livraison",
-    value: "deliveryPrice",
+    label: 'Frais de livraison',
+    value: 'deliveryPrice',
   },
   {
-    label: "Temps de livraison estimé",
-    value: "estimatedDeliveryTime",
+    label: 'Temps de livraison estimé',
+    value: 'estimatedDeliveryTime',
   },
-];
+]
 
 const SortOptionDropdown = ({ onChange, sortOption }: Props) => {
   const selectedSortLabel =
     SORT_OPTIONS.find((option) => option.value === sortOption)?.label ||
-    SORT_OPTIONS[0].label;
+    SORT_OPTIONS[0].label
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="cursor-pointer">
+      <DropdownMenuTrigger className="cursor-pointer" asChild>
         <Button variant="outline" className="w-full">
           Trier par: {selectedSortLabel}
         </Button>
@@ -50,7 +50,7 @@ const SortOptionDropdown = ({ onChange, sortOption }: Props) => {
         ))}
       </DropdownMenuContent>
     </DropdownMenu>
-  );
-};
+  )
+}
 
-export default SortOptionDropdown;
+export default SortOptionDropdown
